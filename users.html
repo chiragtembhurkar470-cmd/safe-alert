@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Users — SafeAlert{% endblock %}
+{% block content %}
+<div class="dash-head">
+  <div><div class="eyebrow"><span class="pulse-dot"></span> SYSTEM DIRECTORY</div><h1>Registered users</h1><p>Local accounts currently stored in the SafeAlert SQLite database.</p></div>
+</div>
+<section class="panel full-width">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>ID</th><th>User</th><th>Email</th><th>Phone</th><th>Created</th></tr></thead>
+      <tbody>
+      {% for u in users %}
+        <tr><td>#{{ u['id'] }}</td><td><b>{{ u['name'] }}</b></td><td>{{ u['email'] }}</td><td>{{ u['phone'] or '—' }}</td><td>{{ u['created_at'] }}</td></tr>
+      {% else %}
+        <tr><td colspan="5">No users registered yet.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

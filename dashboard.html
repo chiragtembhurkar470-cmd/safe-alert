@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — SafeAlert{% endblock %}
+{% block content %}
+<div class="dash-head">
+  <div>
+    <div class="eyebrow"><span class="pulse-dot"></span> PERSONAL SAFETY CENTER</div>
+    <h1>Good to see you, {{ user['name'].split()[0] }}.</h1>
+    <p>Keep your trusted network ready. Use SOS only for genuine emergencies.</p>
+  </div>
+  <div class="system-chip"><span class="live-dot"></span><span id="network-text">Checking connection…</span></div>
+</div>
+
+<div class="stats-row">
+  <div class="stat-card"><span class="stat-icon red">!</span><div><small>Active alerts</small><strong>{{ active_alerts }}</strong></div></div>
+  <div class="stat-card"><span class="stat-icon blue">⌖</span><div><small>Trusted contacts</small><strong>{{ contacts|length }}</strong></div></div>
+  <div class="stat-card"><span class="stat-icon green">✓</span><div><small>Incident reports</small><strong>{{ report_count }}</strong></div></div>
+  <div class="stat-card"><span class="stat-icon purple">↗</span><div><small>Queued notifications</small><strong>{{ pending_notifications }}</strong></div></div>
+</div>
+
+<section class="sos-panel">
+  <div class="sos-copy">
+    <div class="section-kicker">EMERGENCY CONTROL</div>
+    <h2>Need help right now?</h2>
+    <p>Press SOS to record an emergency alert. If location permission is allowed, your current coordinates are attached to the alert.</p>
+    <div class="safety-notes">
+      <span>⌖ Location capture</span><span>⚡ Instant database record</span><span>↗ Offline-ready queue</span>
+    </div>
+  </div>
+  <div class="sos-control">
+    <div class="sos-ring">
+      <button id="sos-button" class="sos-button" type="button"><span>SOS</span><small>PRESS</small></button>
+    </div>
+    <div id="sos-status" class="sos-status">System ready</div>
+  </div>
+</section>
+
+<div class="dashboard-grid">
+  <section class="panel map-panel">
+    <div class="panel-head"><div><div class="section-kicker">LOCATION</div><h3>Live safety map</h3></div><span class="badge">GPS</span></div>
+    <div id="map" class="map-box"><div class="map-placeholder"><span>⌖</span><b>Location map</b><small>Start an SOS to display the latest location.</small></div></div>
+    <div class="map-meta"><span id="location-status">No active location</span><span id="accuracy-status">—</span></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><div><div class="section-kicker">QUICK SAFETY</div><h3>Safety tools</h3></div></div>
+    <div class="tool-list">
+      <button class="tool-row" id="shake-toggle"><span class="tool-icon">↯</span><div><b>Shake SOS</b><small>Detect strong device movement</small></div><span class="toggle"></span></button>
+      <button class="tool-row" id="voice-toggle"><span class="tool-icon">◉</span><div><b>Voice SOS</b><small>Listen for “help” or “SOS”</small></div><span class="toggle"></span></button>
+      <button class="tool-row" id="fake-call"><span class="tool-icon">☎</span><div><b>Fake incoming call</b><small>Display a distraction screen</small></div><span class="arrow">→</span></button>
+    </div>
+    <div id="tool-message" class="inline-message"></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><div><div class="section-kicker">TRUSTED NETWORK</div><h3>Emergency contacts</h3></div><span class="badge">{{ contacts|length }} SAVED</span></div>
+    <form action="{{ url_for('add_contact') }}" method="post" class="contact-form">
+      <input name="name" placeholder="Contact name" required>
+      <input name="phone" placeholder="Phone number" required>
+      <input name="relation" placeholder="Relation">
+      <button class="btn btn-primary">Add contact</button>
+    </form>
+    <div class="contact-list">
+      {% for c in contacts %}
+        <div class="contact-row" id="contact-{{ c['id'] }}">
+          <span class="contact-avatar">{{ c['name'][0]|upper }}</span>
+          <div><b>{{ c['name'] }}</b><small>{{ c['relation'] or 'Trusted contact' }} · {{ c['phone'] }}</small></div>
+          <button class="icon-btn delete-contact" data-id="{{ c['id'] }}" title="Delete">×</button>
+        </div>
+      {% else %}
+        <div class="empty-state">No trusted contacts yet. Add one above.</div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><div><div class="section-kicker">DOCUMENTATION</div><h3>Incident report</h3></div></div>
+    <form id="report-form" class="form compact">
+      <label>Title<input id="report-title" placeholder="e.g. Suspicious activity" required></label>
+      <label>Category<select id="report-category"><option>General</option><option>Theft</option><option>Harassment</option><option>Accident</option><option>Other</option></select></label>
+      <label>Description<textarea id="report-description" placeholder="Describe what happened…" required></textarea></label>
+      <button class="btn btn-primary">Submit report <span>→</span></button>
+    </form>
+    <div id="report-result" class="inline-message"></div>
+  </section>
+
+  <section class="panel full-width">
+    <div class="panel-head"><div><div class="section-kicker">ACTIVITY</div><h3>Alert history</h3></div><span class="badge">{{ alerts|length }} RECENT</span></div>
+    <div class="history">
+      {% for alert in alerts %}
+        <div class="history-row">
+          <span class="history-icon {{ 'resolved' if alert['status']=='RESOLVED' else 'active' }}">{{ '✓' if alert['status']=='RESOLVED' else '!' }}</span>
+          <div class="history-main"><b>{{ alert['message'] }}</b><small>{{ alert['created_at'] }} · Location {{ 'captured' if alert['latitude'] is not none else 'not available' }}</small></div>
+          <span class="status-badge {{ 'resolved' if alert['status']=='RESOLVED' else 'active' }}">{{ alert['status'] }}</span>
+          {% if alert['status']=='ACTIVE' %}<button class="resolve-btn" data-alert="{{ alert['id'] }}">Resolve</button>{% endif %}
+        </div>
+      {% else %}
+        <div class="empty-state large">No alerts yet. Your activity will appear here.</div>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+window.SAFEALERT = {
+  apiSos: "{{ url_for('create_sos') }}",
+  apiLocation: "{{ url_for('add_location') }}",
+  apiReport: "{{ url_for('incident_report') }}",
+  resolveBase: "/api/alert/",
+  deleteContactBase: "/contacts/delete/"
+};
+</script>
+{% endblock %}

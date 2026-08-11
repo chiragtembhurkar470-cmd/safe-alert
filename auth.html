@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}{{ "Create account" if mode=="register" else "Login" }} — SafeAlert{% endblock %}
+{% block content %}
+<div class="auth-layout">
+  <div class="auth-info">
+    <div class="eyebrow"><span class="pulse-dot"></span> SAFEALERT SECURITY</div>
+    <h1>{{ "Build your safety network." if mode=="register" else "Welcome back." }}</h1>
+    <p>{{ "Create an account, add trusted contacts and keep emergency tools ready." if mode=="register" else "Your safety dashboard is ready. Login to access SOS, contacts and reports." }}</p>
+    <div class="security-list">
+      <div><span>✓</span><b>Password hashing</b><small>Your password is never stored as plain text.</small></div>
+      <div><span>✓</span><b>Local-first database</b><small>SQLite database is created automatically.</small></div>
+      <div><span>✓</span><b>Responsive interface</b><small>Designed for desktop and mobile screens.</small></div>
+    </div>
+  </div>
+  <div class="auth-card glass-card">
+    <div class="auth-heading">
+      <span class="mini-logo">✦</span>
+      <div><h2>{{ "Create account" if mode=="register" else "Login to SafeAlert" }}</h2><p>{{ "Start your safety setup." if mode=="register" else "Enter your account details." }}</p></div>
+    </div>
+    <form method="post" class="form">
+      {% if mode=="register" %}
+        <label>Full name<input name="name" placeholder="e.g. Chirag Tembhurkar" required></label>
+        <label>Email address<input type="email" name="email" placeholder="you@example.com" required></label>
+        <label>Phone number<input name="phone" placeholder="+91 98765 43210"></label>
+        <label>Password<input type="password" name="password" placeholder="Minimum 6 characters" minlength="6" required></label>
+        <button class="btn btn-primary btn-wide">Create account <span>→</span></button>
+        <p class="form-foot">Already registered? <a href="{{ url_for('login') }}">Login</a></p>
+      {% else %}
+        <label>Email address<input type="email" name="email" placeholder="you@example.com" required></label>
+        <label>Password<input type="password" name="password" placeholder="Your password" required></label>
+        <button class="btn btn-primary btn-wide">Login <span>→</span></button>
+        <p class="form-foot">New to SafeAlert? <a href="{{ url_for('register') }}">Create account</a></p>
+      {% endif %}
+    </form>
+  </div>
+</div>
+{% endblock %}

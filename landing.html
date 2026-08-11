@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}SafeAlert — Personal Safety Dashboard{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <div class="eyebrow"><span class="pulse-dot"></span> PERSONAL SAFETY • READY WHEN NEEDED</div>
+    <h1>One tap can make<br><span>the difference.</span></h1>
+    <p class="hero-text">A modern emergency safety dashboard with SOS alerts, live location tracking, trusted contacts and incident reporting.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary btn-large" href="{{ url_for('register') }}">Create Free Account <span>→</span></a>
+      <a class="btn btn-ghost btn-large" href="{{ url_for('login') }}">I already have an account</a>
+    </div>
+    <div class="trust-row">
+      <div><strong>01</strong><span>One-tap SOS</span></div>
+      <div><strong>02</strong><span>Location aware</span></div>
+      <div><strong>03</strong><span>SQLite local data</span></div>
+    </div>
+  </div>
+
+  <div class="hero-visual">
+    <div class="phone-card">
+      <div class="phone-top"><span>9:41</span><span>● ● ●</span></div>
+      <div class="mini-greeting">Good evening,</div>
+      <div class="mini-name">Stay safe.</div>
+      <div class="mini-sos-wrap">
+        <div class="mini-ring"></div>
+        <div class="mini-sos">SOS</div>
+      </div>
+      <div class="mini-status"><span class="live-dot"></span> Protection active</div>
+      <div class="mini-cards">
+        <div><b>3</b><small>Trusted contacts</small></div>
+        <div><b>100%</b><small>Ready status</small></div>
+      </div>
+    </div>
+    <div class="floating-card floating-one"><span class="icon-bubble">⌖</span><div><b>Location secured</b><small>GPS permission ready</small></div></div>
+    <div class="floating-card floating-two"><span class="icon-bubble green">✓</span><div><b>System online</b><small>All core services ready</small></div></div>
+  </div>
+</section>
+
+<section class="feature-strip">
+  <div><span>01</span><b>Emergency SOS</b><small>Record an alert instantly</small></div>
+  <div><span>02</span><b>Live Tracking</b><small>Capture location updates</small></div>
+  <div><span>03</span><b>Trusted Contacts</b><small>Keep important numbers ready</small></div>
+  <div><span>04</span><b>Incident Reports</b><small>Document what happened</small></div>
+</section>
+{% endblock %}
